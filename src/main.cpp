@@ -1,4 +1,7 @@
 #include <QApplication>
+#include <QStandardPaths>
+
+#include <QCefContext.h>
 
 #include "core/appinfo.h"
 #include "ui/mainwindow.h"
@@ -8,6 +11,18 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationName(QString::fromLatin1(core::kAppName));
     QApplication::setOrganizationName(QString::fromLatin1(core::kOrgName));
     QApplication::setApplicationVersion(QString::fromLatin1(core::kAppVersion));
+
+    QCefConfig config;
+    config.setLogLevel(QCefConfig::LOGSEVERITY_DEFAULT);
+    // OSR (offscreen) rendering: required to embed CEF inside a QStackedWidget tabbed UI.
+    config.setWindowlessRenderingEnabled(true);
+    config.setSandboxDisabled(true);
+    // No background network chatter (GCM registration, component updates) — privacy.
+    config.addCommandLineSwitch("disable-background-networking");
+    config.setCachePath(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
+
+    // QCefContext must live as long as QApplication and outlive every QCefView.
+    QCefContext cefContext(&app, argc, argv, &config);
 
     MainWindow window;
     window.show();

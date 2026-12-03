@@ -6,7 +6,7 @@ Open-source (MIT), non-commercial, ad-free, and telemetry-free.
 
 ## Status
 
-Early development. The repository currently contains a minimal skeleton — a Qt window placeholder plus the build and CI setup. The CEF integration and browser shell are not implemented yet.
+Early development. The browser shell (tabs, address bar, navigation) and the Chromium engine (via QCefView) are wired together and render real pages. Features like the AI assistant, bookmarks, and history are not implemented yet.
 
 ## Vision
 
@@ -16,24 +16,29 @@ Early development. The repository currently contains a minimal skeleton — a Qt
 
 ## Architecture
 
-- **Desktop (Windows / Linux):** Qt 6 + [QCefView](https://github.com/CefView/QCefView), which embeds CEF as a Qt widget. The browser UI is drawn in Qt; web content is rendered by CEF.
+- **Desktop (Windows / Linux):** Qt 6 + [QCefView](https://github.com/CefView/QCefView), which embeds CEF as a Qt widget. The browser UI is drawn in Qt; web content is rendered by Chromium.
 - **Android (future):** Cefrium, a native CEF port for Android.
+
+The UI talks only to a `BrowserWidget` interface (`src/browser/`); `CefBrowserWidget` is the QCefView-backed implementation, so engine code stays isolated from the UI.
 
 ## Build
 
 Requirements:
 
-- CMake >= 3.19.1
+- CMake >= 3.21
 - Qt 6.x with the Widgets module
-- A C++17 compiler (MSVC on Windows, GCC/Clang on Linux)
+- A C++17 compiler. **Windows: MSVC only** (CEF ships MSVC binaries; MinGW will not link).
 
 ```sh
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+git submodule update --init --recursive
+cmake -B build -DCMAKE_PREFIX_PATH=<path-to-qt>   # e.g. C:\Qt\6.12.1\msvc2022_64
 cmake --build build --config Release
 ```
+
+The first configure downloads the CEF SDK (~500 MB) automatically.
 
 CI builds on `ubuntu-22.04` and `windows-2022` (see `.github/workflows/build.yml`).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). QCefView is [LGPL-3.0](https://github.com/CefView/QCefView) and is linked dynamically.

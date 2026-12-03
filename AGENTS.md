@@ -3,31 +3,36 @@
 ## What this is
 Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Embedded Framework). Open-source (MIT), non-commercial, ad-free, no telemetry. Product vision: a "smart assistant" (AI features) plus a customizable interface — not a Chromium fork.
 
-## Architecture (decided, not yet built)
-- Desktop (Windows/Linux): Qt 6 + QCefView. QCefView wraps CEF as a QWidget; tabs/panels/address bar are drawn in Qt, web content is a QCefView.
+## Architecture
+- Desktop (Windows/Linux): Qt 6 + QCefView (CEF embedded as a QWidget). The browser UI (tabs/panels/address bar) is drawn in Qt; web content is a QCefView.
 - Android (future): Cefrium (native CEF port), Kotlin + Jetpack Compose; ~150 MB added per ABI.
 - "One brain, two bodies": tab/history/bookmarks/settings/assistant API calls live in a shared core layer; UI is per-platform.
 - Do NOT fork/patch Chromium. CEF is a library — the engine is never modified.
 - AI assistant = external LLM APIs (e.g. YandexGPT) called from C++ via QNetworkAccessManager, shown in a sidebar (QDockWidget). Do not embed models in the engine.
 
-## Current state (early scaffold)
-- Qt-only browser shell, no engine yet: `MainWindow` (tab bar + "+" button, address bar, back/forward/reload, `QStackedWidget` content area) with a placeholder content view.
-- `src/browser/` holds the `BrowserWidget` interface (the seam where QCefView will plug in) plus a `PlaceholderBrowserWidget` fake implementation. UI depends only on `BrowserWidget`, never on CEF APIs.
-- QCefView/CEF are not wired in yet; `src/core/` holds shared constants and will grow the tab/history/bookmarks models.
+## Layout
+- `src/browser/` — the `BrowserWidget` interface (the CEF seam) + `CefBrowserWidget` (QCefView-backed impl). UI depends only on `BrowserWidget`, never on QCefView/CEF APIs.
+- `src/ui/` — `MainWindow` (tab bar + "+", address bar, back/forward/reload, `QStackedWidget`).
+- `src/core/` — shared constants; will grow the tab/history/bookmarks models.
+- `third_party/QCefView` — git submodule, pinned to a release tag.
 
 ## Build
-- CMake >= 3.19.1, C++17, `CMAKE_AUTOMOC/AUTOUIC/AUTORCC` on.
-- Configure: `cmake -B build -DCMAKE_BUILD_TYPE=Release`
+- CMake >= 3.21, C++17, Qt 6 (Widgets), `CMAKE_AUTOMOC/AUTOUIC/AUTORCC` on.
+- **Windows: MSVC only.** CEF ships MSVC binaries; MinGW will not link. Use the `msvc2022_64` Qt kit and a Visual Studio generator.
+- Check out the submodule first: `git submodule update --init --recursive`.
+- Configure: `cmake -B build -DCMAKE_PREFIX_PATH=<Qt msvc dir>`
 - Build: `cmake --build build --config Release`
-- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.10.3, Ninja on Linux.
+- First configure downloads the CEF SDK (~500 MB) via FetchContent — slow and needs network.
 - Linker errors → verify Qt libs match the compiler (MSVC vs MinGW).
-- Do NOT bump CI Qt past 6.10.x for now: Qt 6.11+ changed the Windows online-repo layout, and the aqt version `install-qt-action` uses fails with "Failed to locate XML data" on Windows (upstream aqtinstall bug, fix still unreleased as of aqt 3.3.0).
 
 ## QCefView / CEF gotchas
+- **MSVC-only on Windows** (see Build). QCefView builds with `/WX` and needs the MSVC ATL component.
+- **LGPL-3.0**: QCefView is LGPL-3.0. Keep it dynamically linked (SHARED, the default) so the MIT app license stays clean.
+- **Spotify CDN CEF builds lack proprietary codecs** (H.264/AAC) — video (YouTube etc.) won't play until we build/swap CEF with codecs enabled.
 - Each `QCefView` = a separate CEF renderer process (~50 MB). Use `QStackedWidget` + a custom tab bar, not many idle QCefView.
-- Rendering: QCefView defaults to OSR (offscreen). For video/performance use NCW — `config.setWindowlessRenderingEnabled(false)`.
-- The CEF runtime is large and ships with the binary; do NOT commit it.
-- CEF stable builds ship roughly every 4–8 weeks; check for updates ~every 1–2 months and review the CEF migration notes before bumping a major version.
+- Rendering: OSR (offscreen) is the default and required for tabbed embedding; NCW (`config.setWindowlessRenderingEnabled(false)`) for video/performance later.
+- The CEF runtime (libcef.dll, subprocess, .pak/locales) is large and ships with the binary; it lives only in the build/output dirs — never commit it.
+- To bump CEF: update the QCefView submodule tag (or override `CEF_SDK_VERSION`); review the CEF migration notes first.
 
 ## Code standards
 - Qt conventions: `onXxx` slots, `xxxChanged` signals; `QString`/`QList`/`QHash` in UI; parent-child ownership over raw `new`/`delete`; `std::unique_ptr` for non-QObject resources.
@@ -36,6 +41,7 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 
 ## Hard constraints
 - Do NOT hardcode absolute/local Qt paths in `CMakeLists.txt`.
+- Do NOT bump CI Qt past 6.10.x (upstream aqtinstall bug: 6.11+ fails on Windows with "Failed to locate XML data").
 - No Electron or other browser frameworks.
 - No tracking, telemetry, or ads.
 - Keep the MIT license and copyright notice.

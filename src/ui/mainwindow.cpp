@@ -12,7 +12,7 @@
 #include <QVBoxLayout>
 
 #include "browser/browserwidget.h"
-#include "browser/placeholderbrowserwidget.h"
+#include "browser/cefbrowserwidget.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle(QStringLiteral("SkadiFade"));
@@ -101,7 +101,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 }
 
 BrowserWidget* MainWindow::createBrowserWidget() {
-    return new PlaceholderBrowserWidget(this);
+    return new CefBrowserWidget(this);
 }
 
 BrowserWidget* MainWindow::currentBrowser() const {
@@ -112,7 +112,7 @@ void MainWindow::connectBrowser(BrowserWidget* browser) {
     connect(browser, &BrowserWidget::titleChanged, this, [this, browser](const QString& title) {
         const int index = m_stack->indexOf(browser);
         if (index >= 0) {
-            m_tabBar->setTabText(index, title);
+            m_tabBar->setTabText(index, title.isEmpty() ? tr("New Tab") : title);
         }
     });
 
@@ -141,7 +141,8 @@ void MainWindow::openNewTab() {
     BrowserWidget* browser = createBrowserWidget();
     const int index = m_stack->addWidget(browser);
     connectBrowser(browser);
-    m_tabBar->addTab(browser->title());
+    browser->navigate(QUrl(QStringLiteral("about:blank")));
+    m_tabBar->addTab(browser->title().isEmpty() ? tr("New Tab") : browser->title());
     m_tabBar->setCurrentIndex(index);
     m_addressBar->setText(browser->url().toString());
     m_addressBar->selectAll();
