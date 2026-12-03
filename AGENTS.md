@@ -11,9 +11,9 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 - AI assistant = external LLM APIs (e.g. YandexGPT) called from C++ via QNetworkAccessManager, shown in a sidebar (QDockWidget). Do not embed models in the engine.
 
 ## Current state (early scaffold)
-- Only `src/main.cpp` exists — a `QLabel` placeholder ("SkadiFade — скоро здесь будет браузер").
-- `CMakeLists.txt` links only `Qt6::Widgets` (`find_package(Qt6 COMPONENTS Widgets)`); QCefView/CEF are not wired in yet.
-- No `src/browser/` module yet; the CEF isolation rule below is the convention to follow once it exists.
+- Qt-only browser shell, no engine yet: `MainWindow` (tab bar + "+" button, address bar, back/forward/reload, `QStackedWidget` content area) with a placeholder content view.
+- `src/browser/` holds the `BrowserWidget` interface (the seam where QCefView will plug in) plus a `PlaceholderBrowserWidget` fake implementation. UI depends only on `BrowserWidget`, never on CEF APIs.
+- QCefView/CEF are not wired in yet; `src/core/` holds shared constants and will grow the tab/history/bookmarks models.
 
 ## Build
 - CMake >= 3.19.1, C++17, `CMAKE_AUTOMOC/AUTOUIC/AUTORCC` on.

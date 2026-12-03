@@ -9,5 +9,28 @@ set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-add_executable(SkadiFade src/main.cpp)
+set(SKADIFADE_SOURCES
+    src/main.cpp
+    src/browser/placeholderbrowserwidget.cpp
+    src/ui/mainwindow.cpp
+)
+
+set(SKADIFADE_HEADERS
+    src/core/appinfo.h
+    src/browser/browserwidget.h
+    src/browser/placeholderbrowserwidget.h
+    src/ui/mainwindow.h
+)
+
+add_executable(SkadiFade
+    ${SKADIFADE_SOURCES}
+    ${SKADIFADE_HEADERS}
+)
+
+target_include_directories(SkadiFade PRIVATE src)
+
 target_link_libraries(SkadiFade PRIVATE Qt6::Widgets)
+
+if(MSVC)
+    target_compile_options(SkadiFade PRIVATE /utf-8)
+endif()
