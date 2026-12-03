@@ -19,8 +19,9 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 - CMake >= 3.19.1, C++17, `CMAKE_AUTOMOC/AUTOUIC/AUTORCC` on.
 - Configure: `cmake -B build -DCMAKE_BUILD_TYPE=Release`
 - Build: `cmake --build build --config Release`
-- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.12.0, Ninja on Linux.
+- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.10.3, Ninja on Linux.
 - Linker errors → verify Qt libs match the compiler (MSVC vs MinGW).
+- Do NOT bump CI Qt past 6.10.x for now: Qt 6.11+ changed the Windows online-repo layout, and the aqt version `install-qt-action` uses fails with "Failed to locate XML data" on Windows (upstream aqtinstall bug, fix still unreleased as of aqt 3.3.0).
 
 ## QCefView / CEF gotchas
 - Each `QCefView` = a separate CEF renderer process (~50 MB). Use `QStackedWidget` + a custom tab bar, not many idle QCefView.
