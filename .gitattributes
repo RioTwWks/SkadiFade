@@ -1,0 +1,14 @@
+# Normalize line endings: store LF in the repo, check out per-OS default.
+* text=auto
+
+# Force LF for cross-platform source and config files.
+*.cpp   text eol=lf
+*.h     text eol=lf
+*.hpp   text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.jsonc text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
