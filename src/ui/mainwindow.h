@@ -3,11 +3,13 @@
 #include <QMainWindow>
 
 class QLineEdit;
+class QMenu;
 class QStackedWidget;
 class QTabBar;
 class QToolButton;
 
 class BrowserWidget;
+class DataStore;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -20,13 +22,19 @@ private slots:
     void closeTab(int index);
     void onCurrentTabChanged(int index);
     void navigateToAddress();
+    void toggleBookmark();
+    void clearHistory();
+    void rebuildBookmarksMenu();
+    void rebuildHistoryMenu();
 
 private:
     BrowserWidget* createBrowserWidget();
     BrowserWidget* currentBrowser() const;
     void connectBrowser(BrowserWidget* browser);
     void updateNavigationState();
+    void updateBookmarkButton();
 
+    DataStore* m_store = nullptr;
     QTabBar* m_tabBar = nullptr;
     QToolButton* m_newTabButton = nullptr;
     QStackedWidget* m_stack = nullptr;
@@ -34,4 +42,7 @@ private:
     QToolButton* m_backButton = nullptr;
     QToolButton* m_forwardButton = nullptr;
     QToolButton* m_reloadButton = nullptr;
+    QToolButton* m_bookmarkButton = nullptr;
+    QMenu* m_bookmarksMenu = nullptr;
+    QMenu* m_historyMenu = nullptr;
 };

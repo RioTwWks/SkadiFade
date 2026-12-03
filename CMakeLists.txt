@@ -17,11 +17,13 @@ add_subdirectory(third_party/QCefView)
 set(SKADIFADE_SOURCES
     src/main.cpp
     src/browser/cefbrowserwidget.cpp
+    src/core/datastore.cpp
     src/ui/mainwindow.cpp
 )
 
 set(SKADIFADE_HEADERS
     src/core/appinfo.h
+    src/core/datastore.h
     src/browser/browserwidget.h
     src/browser/cefbrowserwidget.h
     src/ui/mainwindow.h

@@ -13,7 +13,7 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 ## Layout
 - `src/browser/` — the `BrowserWidget` interface (the CEF seam) + `CefBrowserWidget` (QCefView-backed impl). UI depends only on `BrowserWidget`, never on QCefView/CEF APIs.
 - `src/ui/` — `MainWindow` (tab bar + "+", address bar, back/forward/reload, `QStackedWidget`).
-- `src/core/` — shared constants; will grow the tab/history/bookmarks models.
+- `src/core/` — shared logic: `DataStore` (persistent bookmarks + history, JSON-backed) and app constants.
 - `third_party/QCefView` — git submodule, pinned to a release tag.
 
 ## Build

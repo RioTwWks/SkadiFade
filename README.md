@@ -6,7 +6,7 @@ Open-source (MIT), non-commercial, ad-free, and telemetry-free.
 
 ## Status
 
-Early development. The browser shell (tabs, address bar, navigation) and the Chromium engine (via QCefView) are wired together and render real pages. Features like the AI assistant, bookmarks, and history are not implemented yet.
+Early development. The browser shell (tabs, address bar, navigation), the Chromium engine (via QCefView), and persistent bookmarks + browsing history are wired together. The AI assistant is not implemented yet.
 
 ## Vision
 

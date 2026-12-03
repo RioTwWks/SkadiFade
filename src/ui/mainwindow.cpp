@@ -3,6 +3,8 @@
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMenuBar>
 #include <QShortcut>
 #include <QStackedWidget>
 #include <QStyle>
@@ -13,8 +15,11 @@
 
 #include "browser/browserwidget.h"
 #include "browser/cefbrowserwidget.h"
+#include "core/datastore.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+    m_store = new DataStore(this);
+
     setWindowTitle(QStringLiteral("SkadiFade"));
 
     auto* central = new QWidget(this);
@@ -67,6 +72,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_addressBar->setClearButtonEnabled(true);
     toolbar->addWidget(m_addressBar);
 
+    m_bookmarkButton = new QToolButton(toolbar);
+    m_bookmarkButton->setText(QStringLiteral("\u2606"));  // hollow star
+    m_bookmarkButton->setToolTip(tr("Bookmark this page"));
+    toolbar->addWidget(m_bookmarkButton);
+
     connect(m_backButton, &QToolButton::clicked, this, [this]() {
         if (auto* b = currentBrowser()) {
             b->goBack();
@@ -83,6 +93,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         }
     });
     connect(m_addressBar, &QLineEdit::returnPressed, this, &MainWindow::navigateToAddress);
+    connect(m_bookmarkButton, &QToolButton::clicked, this, &MainWindow::toggleBookmark);
 
     connect(m_newTabButton, &QToolButton::clicked, this, &MainWindow::openNewTab);
 
@@ -95,6 +106,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(closeTabShortcut, &QShortcut::activated, this, [this]() {
         closeTab(m_tabBar->currentIndex());
     });
+
+    m_bookmarksMenu = menuBar()->addMenu(tr("Bookmarks"));
+    m_historyMenu = menuBar()->addMenu(tr("History"));
+    connect(m_store, &DataStore::bookmarksChanged, this, &MainWindow::rebuildBookmarksMenu);
+    connect(m_store, &DataStore::historyChanged, this, &MainWindow::rebuildHistoryMenu);
+    rebuildBookmarksMenu();
+    rebuildHistoryMenu();
 
     openNewTab();
     updateNavigationState();
@@ -117,8 +135,10 @@ void MainWindow::connectBrowser(BrowserWidget* browser) {
     });
 
     connect(browser, &BrowserWidget::urlChanged, this, [this, browser](const QUrl& url) {
+        m_store->recordVisit(url.toString(), browser->title());
         if (browser == currentBrowser()) {
             m_addressBar->setText(url.toString());
+            updateBookmarkButton();
         }
     });
 
@@ -183,8 +203,73 @@ void MainWindow::navigateToAddress() {
     }
 }
 
+void MainWindow::toggleBookmark() {
+    auto* b = currentBrowser();
+    if (!b) {
+        return;
+    }
+    const QString url = b->url().toString();
+    if (m_store->isBookmarked(url)) {
+        m_store->removeBookmark(url);
+    } else {
+        m_store->addBookmark(url, b->title());
+    }
+    updateBookmarkButton();
+}
+
+void MainWindow::clearHistory() {
+    m_store->clearHistory();
+}
+
+void MainWindow::rebuildBookmarksMenu() {
+    m_bookmarksMenu->clear();
+    m_bookmarksMenu->addAction(tr("Bookmark This Page"), this, &MainWindow::toggleBookmark);
+    m_bookmarksMenu->addSeparator();
+
+    const auto list = m_store->bookmarks();
+    if (list.isEmpty()) {
+        m_bookmarksMenu->addAction(tr("(No bookmarks)"))->setEnabled(false);
+    }
+    for (const Bookmark& b : list) {
+        const QString label = b.title.isEmpty() ? b.url : b.title;
+        m_bookmarksMenu->addAction(label, this, [this, url = b.url]() {
+            if (auto* w = currentBrowser()) {
+                w->navigate(QUrl(url));
+            }
+        });
+    }
+}
+
+void MainWindow::rebuildHistoryMenu() {
+    m_historyMenu->clear();
+    m_historyMenu->addAction(tr("Clear History"), this, &MainWindow::clearHistory);
+    m_historyMenu->addSeparator();
+
+    const auto list = m_store->recentHistory();
+    if (list.isEmpty()) {
+        m_historyMenu->addAction(tr("(No history)"))->setEnabled(false);
+    }
+    for (const HistoryEntry& h : list) {
+        const QString label = h.title.isEmpty() ? h.url : h.title;
+        m_historyMenu->addAction(label, this, [this, url = h.url]() {
+            if (auto* w = currentBrowser()) {
+                w->navigate(QUrl(url));
+            }
+        });
+    }
+}
+
 void MainWindow::updateNavigationState() {
     const auto* b = currentBrowser();
     m_backButton->setEnabled(b && b->canGoBack());
     m_forwardButton->setEnabled(b && b->canGoForward());
+    updateBookmarkButton();
+}
+
+void MainWindow::updateBookmarkButton() {
+    const auto* b = currentBrowser();
+    const bool marked = b && m_store->isBookmarked(b->url().toString());
+    m_bookmarkButton->setText(marked ? QStringLiteral("\u2605")   // filled star
+                                     : QStringLiteral("\u2606")); // hollow star
+    m_bookmarkButton->setToolTip(marked ? tr("Remove bookmark") : tr("Bookmark this page"));
 }
