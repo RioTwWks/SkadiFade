@@ -7,5 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Позже здесь появится find_package(Qt6 ...) и подключение QCefView
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
 add_executable(SkadiFade src/main.cpp)
+target_link_libraries(SkadiFade PRIVATE Qt6::Widgets)

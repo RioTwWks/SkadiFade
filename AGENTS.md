@@ -12,14 +12,14 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 
 ## Current state (early scaffold)
 - Only `src/main.cpp` exists — a `QLabel` placeholder ("SkadiFade — скоро здесь будет браузер").
-- `CMakeLists.txt` does NOT yet `find_package(Qt6)` or link Qt, even though `main.cpp` includes `<QApplication>`/`<QLabel>`. The build is broken until Qt is wired in — don't assume it compiles.
+- `CMakeLists.txt` links only `Qt6::Widgets` (`find_package(Qt6 COMPONENTS Widgets)`); QCefView/CEF are not wired in yet.
 - No `src/browser/` module yet; the CEF isolation rule below is the convention to follow once it exists.
 
 ## Build
 - CMake >= 3.19.1, C++17, `CMAKE_AUTOMOC/AUTOUIC/AUTORCC` on.
 - Configure: `cmake -B build -DCMAKE_BUILD_TYPE=Release`
 - Build: `cmake --build build --config Release`
-- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.7.1, Ninja on Linux.
+- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.8.3, Ninja on Linux.
 - Linker errors → verify Qt libs match the compiler (MSVC vs MinGW).
 
 ## QCefView / CEF gotchas
