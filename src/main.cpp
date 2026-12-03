@@ -17,8 +17,11 @@ int main(int argc, char* argv[]) {
     // OSR (offscreen) rendering: required to embed CEF inside a QStackedWidget tabbed UI.
     config.setWindowlessRenderingEnabled(true);
     config.setSandboxDisabled(true);
-    // No background network chatter (GCM registration, component updates) — privacy.
+    // Privacy: no background network chatter (GCM registration, component updates, sync, pings).
     config.addCommandLineSwitch("disable-background-networking");
+    config.addCommandLineSwitch("disable-component-update");
+    config.addCommandLineSwitch("disable-sync");
+    config.addCommandLineSwitch("no-pings");
     config.setCachePath(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
 
     // QCefContext must live as long as QApplication and outlive every QCefView.
