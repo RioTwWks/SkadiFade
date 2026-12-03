@@ -19,7 +19,7 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 - CMake >= 3.19.1, C++17, `CMAKE_AUTOMOC/AUTOUIC/AUTORCC` on.
 - Configure: `cmake -B build -DCMAKE_BUILD_TYPE=Release`
 - Build: `cmake --build build --config Release`
-- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.8.3, Ninja on Linux.
+- CI (`.github/workflows/build.yml`): matrix ubuntu-22.04 + windows-2022, Qt 6.12.0, Ninja on Linux.
 - Linker errors → verify Qt libs match the compiler (MSVC vs MinGW).
 
 ## QCefView / CEF gotchas
