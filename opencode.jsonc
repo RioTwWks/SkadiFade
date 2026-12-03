@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "watcher": {
+    "ignore": [
+      "build/**",
+      "build-*/**",
+      "cmake-build-*/**"
+    ]
+  },
+  "permissions": [
+    { "action": "shell", "resource": "cmake -B build*", "effect": "allow" },
+    { "action": "shell", "resource": "cmake --build build*", "effect": "allow" }
+  ]
+}
