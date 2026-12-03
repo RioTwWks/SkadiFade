@@ -10,6 +10,7 @@ class QToolButton;
 
 class BrowserWidget;
 class DataStore;
+class Settings;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -26,6 +27,7 @@ private slots:
     void clearHistory();
     void rebuildBookmarksMenu();
     void rebuildHistoryMenu();
+    void openSettings();
 
 private:
     BrowserWidget* createBrowserWidget();
@@ -33,8 +35,10 @@ private:
     void connectBrowser(BrowserWidget* browser);
     void updateNavigationState();
     void updateBookmarkButton();
+    void applyTheme();
 
     DataStore* m_store = nullptr;
+    Settings* m_settings = nullptr;
     QTabBar* m_tabBar = nullptr;
     QToolButton* m_newTabButton = nullptr;
     QStackedWidget* m_stack = nullptr;

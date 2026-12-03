@@ -17,12 +17,12 @@ Implemented:
 - Chromium page rendering via QCefView (CEF)
 - Persistent bookmarks (star toggle + Bookmarks menu)
 - Browsing history (auto-recorded + History menu)
+- Settings: homepage, search engine, theme (light/dark/system)
 
 Planned:
 
 - Smart assistant (AI sidebar, external LLM APIs)
-- Settings
-- Customizable UI theming
+- Advanced UI customization
 
 ## Vision
 

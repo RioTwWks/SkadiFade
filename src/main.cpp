@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QStandardPaths>
+#include <QStyleFactory>
 
 #include <QCefContext.h>
 
@@ -11,6 +12,8 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationName(QString::fromLatin1(core::kAppName));
     QApplication::setOrganizationName(QString::fromLatin1(core::kOrgName));
     QApplication::setApplicationVersion(QString::fromLatin1(core::kAppVersion));
+    // Fusion style gives a consistent cross-platform base and proper dark-mode support.
+    QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
 
     QCefConfig config;
     config.setLogLevel(QCefConfig::LOGSEVERITY_DEFAULT);

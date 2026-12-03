@@ -18,15 +18,19 @@ set(SKADIFADE_SOURCES
     src/main.cpp
     src/browser/cefbrowserwidget.cpp
     src/core/datastore.cpp
+    src/core/settings.cpp
     src/ui/mainwindow.cpp
+    src/ui/settingsdialog.cpp
 )
 
 set(SKADIFADE_HEADERS
     src/core/appinfo.h
     src/core/datastore.h
+    src/core/settings.h
     src/browser/browserwidget.h
     src/browser/cefbrowserwidget.h
     src/ui/mainwindow.h
+    src/ui/settingsdialog.h
 )
 
 add_executable(SkadiFade

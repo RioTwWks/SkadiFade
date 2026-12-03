@@ -1,13 +1,16 @@
 #include "ui/mainwindow.h"
 
+#include <QApplication>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPalette>
 #include <QShortcut>
 #include <QStackedWidget>
 #include <QStyle>
+#include <QStyleHints>
 #include <QTabBar>
 #include <QToolBar>
 #include <QToolButton>
@@ -16,9 +19,58 @@
 #include "browser/browserwidget.h"
 #include "browser/cefbrowserwidget.h"
 #include "core/datastore.h"
+#include "core/settings.h"
+#include "ui/settingsdialog.h"
+
+namespace {
+
+// Whether address-bar input looks like a URL rather than a search query.
+bool looksLikeUrl(const QString& text) {
+    if (text.contains(QStringLiteral("://")) || text.startsWith(QStringLiteral("about:"))) {
+        return true;
+    }
+    if (text.contains(QChar(' '))) {
+        return false;  // spaces -> search query
+    }
+    if (text == QStringLiteral("localhost") || text.contains(QChar('.'))) {
+        return true;
+    }
+    return false;
+}
+
+QPalette darkPalette() {
+    QPalette p;
+    const QColor window(53, 53, 53);
+    const QColor text(255, 255, 255);
+    const QColor base(25, 25, 25);
+    const QColor button(53, 53, 53);
+    const QColor highlight(42, 130, 218);
+    const QColor disabled(127, 127, 127);
+
+    p.setColor(QPalette::Window, window);
+    p.setColor(QPalette::WindowText, text);
+    p.setColor(QPalette::Base, base);
+    p.setColor(QPalette::AlternateBase, window);
+    p.setColor(QPalette::ToolTipBase, base);
+    p.setColor(QPalette::ToolTipText, text);
+    p.setColor(QPalette::Text, text);
+    p.setColor(QPalette::Button, button);
+    p.setColor(QPalette::ButtonText, text);
+    p.setColor(QPalette::BrightText, Qt::red);
+    p.setColor(QPalette::Link, highlight);
+    p.setColor(QPalette::Highlight, highlight);
+    p.setColor(QPalette::HighlightedText, Qt::black);
+    p.setColor(QPalette::Disabled, QPalette::Text, disabled);
+    p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
+    p.setColor(QPalette::Disabled, QPalette::ButtonText, disabled);
+    return p;
+}
+
+} // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_store = new DataStore(this);
+    m_settings = new Settings(this);
 
     setWindowTitle(QStringLiteral("SkadiFade"));
 
@@ -68,7 +120,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     toolbar->addWidget(m_reloadButton);
 
     m_addressBar = new QLineEdit(toolbar);
-    m_addressBar->setPlaceholderText(tr("Enter a URL"));
+    m_addressBar->setPlaceholderText(tr("Search or enter a URL"));
     m_addressBar->setClearButtonEnabled(true);
     toolbar->addWidget(m_addressBar);
 
@@ -114,8 +166,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     rebuildBookmarksMenu();
     rebuildHistoryMenu();
 
+    auto* settingsMenu = menuBar()->addMenu(tr("Settings"));
+    settingsMenu->addAction(tr("Preferences..."), this, &MainWindow::openSettings);
+    connect(m_settings, &Settings::changed, this, &MainWindow::applyTheme);
+
     openNewTab();
     updateNavigationState();
+    applyTheme();
 }
 
 BrowserWidget* MainWindow::createBrowserWidget() {
@@ -161,7 +218,7 @@ void MainWindow::openNewTab() {
     BrowserWidget* browser = createBrowserWidget();
     const int index = m_stack->addWidget(browser);
     connectBrowser(browser);
-    browser->navigate(QUrl(QStringLiteral("about:blank")));
+    browser->navigate(QUrl(m_settings->homepage()));
     m_tabBar->addTab(browser->title().isEmpty() ? tr("New Tab") : browser->title());
     m_tabBar->setCurrentIndex(index);
     m_addressBar->setText(browser->url().toString());
@@ -198,8 +255,18 @@ void MainWindow::onCurrentTabChanged(int index) {
 }
 
 void MainWindow::navigateToAddress() {
-    if (auto* b = currentBrowser()) {
-        b->navigate(QUrl::fromUserInput(m_addressBar->text()));
+    auto* b = currentBrowser();
+    if (!b) {
+        return;
+    }
+    const QString text = m_addressBar->text().trimmed();
+    if (text.isEmpty()) {
+        return;
+    }
+    if (looksLikeUrl(text)) {
+        b->navigate(QUrl::fromUserInput(text));
+    } else {
+        b->navigate(QUrl(m_settings->searchUrl(text)));
     }
 }
 
@@ -259,6 +326,11 @@ void MainWindow::rebuildHistoryMenu() {
     }
 }
 
+void MainWindow::openSettings() {
+    SettingsDialog dialog(m_settings, this);
+    dialog.exec();
+}
+
 void MainWindow::updateNavigationState() {
     const auto* b = currentBrowser();
     m_backButton->setEnabled(b && b->canGoBack());
@@ -272,4 +344,16 @@ void MainWindow::updateBookmarkButton() {
     m_bookmarkButton->setText(marked ? QStringLiteral("\u2605")   // filled star
                                      : QStringLiteral("\u2606")); // hollow star
     m_bookmarkButton->setToolTip(marked ? tr("Remove bookmark") : tr("Bookmark this page"));
+}
+
+void MainWindow::applyTheme() {
+    const Theme theme = m_settings->theme();
+    const bool dark = theme == Theme::Dark ||
+                      (theme == Theme::System &&
+                       QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+    if (dark) {
+        qApp->setPalette(darkPalette());
+    } else {
+        qApp->setPalette(qApp->style()->standardPalette());
+    }
 }
