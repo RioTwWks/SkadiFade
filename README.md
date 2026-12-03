@@ -8,6 +8,22 @@ Open-source (MIT), non-commercial, ad-free, and telemetry-free.
 
 Early development. The browser shell (tabs, address bar, navigation), the Chromium engine (via QCefView), and persistent bookmarks + browsing history are wired together. The AI assistant is not implemented yet.
 
+## Features
+
+Implemented:
+
+- Tabbed browsing (open/close tabs, `Ctrl+T` / `Ctrl+W`)
+- Address bar with back / forward / reload
+- Chromium page rendering via QCefView (CEF)
+- Persistent bookmarks (star toggle + Bookmarks menu)
+- Browsing history (auto-recorded + History menu)
+
+Planned:
+
+- Smart assistant (AI sidebar, external LLM APIs)
+- Settings
+- Customizable UI theming
+
 ## Vision
 
 - **Customizable UI** — tabs, panels, and the address bar drawn in Qt rather than the stock Chromium chrome.

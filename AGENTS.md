@@ -28,7 +28,7 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 ## QCefView / CEF gotchas
 - **MSVC-only on Windows** (see Build). QCefView builds with `/WX` and needs the MSVC ATL component.
 - **LGPL-3.0**: QCefView is LGPL-3.0. Keep it dynamically linked (SHARED, the default) so the MIT app license stays clean.
-- **Spotify CDN CEF builds lack proprietary codecs** (H.264/AAC) — video (YouTube etc.) won't play until we build/swap CEF with codecs enabled.
+- **Spotify CDN CEF builds lack proprietary codecs** (H.264/AAC). Open codecs (VP9/AV1/VP8/Opus) still work, so YouTube and most Google content play; H.264-only media won't. To fix: build CEF with `proprietary_codecs=true ffmpeg_branding=Chrome`, or use a third-party codec-enabled build.
 - Each `QCefView` = a separate CEF renderer process (~50 MB). Use `QStackedWidget` + a custom tab bar, not many idle QCefView.
 - Rendering: OSR (offscreen) is the default and required for tabbed embedding; NCW (`config.setWindowlessRenderingEnabled(false)`) for video/performance later.
 - The CEF runtime (libcef.dll, subprocess, .pak/locales) is large and ships with the binary; it lives only in the build/output dirs — never commit it.
