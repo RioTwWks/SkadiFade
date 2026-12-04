@@ -1,7 +1,10 @@
 #include <QtTest>
 
 #include <QDir>
+#include <QFile>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QTemporaryDir>
 
 #include "core/settings.h"
 
@@ -13,14 +16,18 @@ private slots:
     void defaults();
     void searchUrl();
     void persistence();
+    void apiKeyResolution();
+    void envFileParsing();
 };
 
 void TestSettings::initTestCase() {
-    // Redirect QSettings (INI) to a temp dir so tests don't touch real config.
+    // Redirect QSettings (INI) and standard paths to temp locations so tests
+    // don't touch the real config or app data.
     const QString tmp = QDir::tempPath() + QStringLiteral("/skadifade-test-settings");
     QDir(tmp).removeRecursively();
     QDir().mkpath(tmp);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, tmp);
+    QStandardPaths::setTestModeEnabled(true);
 }
 
 void TestSettings::defaults() {
@@ -28,6 +35,7 @@ void TestSettings::defaults() {
     QCOMPARE(s.homepage(), QStringLiteral("about:blank"));
     QCOMPARE(s.searchEngine(), SearchEngine::DuckDuckGo);
     QCOMPARE(s.theme(), Theme::System);
+    QVERIFY(s.apiKey().isEmpty());
 }
 
 void TestSettings::searchUrl() {
@@ -54,6 +62,33 @@ void TestSettings::persistence() {
     QCOMPARE(reloaded.homepage(), QStringLiteral("https://example.com"));
     QCOMPARE(reloaded.searchEngine(), SearchEngine::Bing);
     QCOMPARE(reloaded.theme(), Theme::Dark);
+}
+
+void TestSettings::apiKeyResolution() {
+    Settings s;
+    s.setApiKey(QStringLiteral("sk-settings"));
+
+    qunsetenv("DEEPSEEK_API_KEY");
+    QCOMPARE(s.resolveApiKey(), QStringLiteral("sk-settings"));
+
+    qputenv("DEEPSEEK_API_KEY", "sk-env");
+    QCOMPARE(s.resolveApiKey(), QStringLiteral("sk-env"));
+
+    qunsetenv("DEEPSEEK_API_KEY");
+}
+
+void TestSettings::envFileParsing() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral(".env"));
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write("# comment\nDEEPSEEK_API_KEY=\"sk-from-file\"\nOTHER=1\n");
+    f.close();
+
+    QCOMPARE(Settings::readEnvFile(path), QStringLiteral("sk-from-file"));
+
+    // missing file -> empty
+    QCOMPARE(Settings::readEnvFile(dir.filePath(QStringLiteral("missing.env"))), QString());
 }
 
 QTEST_MAIN(TestSettings)

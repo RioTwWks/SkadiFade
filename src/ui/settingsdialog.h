@@ -20,4 +20,5 @@ private:
     QLineEdit* m_homepageEdit;
     QComboBox* m_engineCombo;
     QComboBox* m_themeCombo;
+    QLineEdit* m_apiKeyEdit;
 };

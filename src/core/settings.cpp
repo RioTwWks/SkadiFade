@@ -1,6 +1,10 @@
 #include "core/settings.h"
 
+#include <QDir>
+#include <QFile>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QTextStream>
 #include <QUrl>
 
 #include "core/appinfo.h"
@@ -23,6 +27,7 @@ Settings::Settings(QObject* parent) : QObject(parent) {
     m_searchEngine = static_cast<SearchEngine>(
         s.value(QStringLiteral("searchEngine"), static_cast<int>(m_searchEngine)).toInt());
     m_theme = static_cast<Theme>(s.value(QStringLiteral("theme"), static_cast<int>(m_theme)).toInt());
+    m_apiKey = s.value(QStringLiteral("apiKey"), m_apiKey).toString();
 }
 
 QString Settings::homepage() const {
@@ -77,6 +82,62 @@ void Settings::setTheme(Theme theme) {
     m_theme = theme;
     makeSettings().setValue(QStringLiteral("theme"), static_cast<int>(theme));
     emit changed();
+}
+
+QString Settings::apiKey() const {
+    return m_apiKey;
+}
+
+void Settings::setApiKey(const QString& key) {
+    if (m_apiKey == key) {
+        return;
+    }
+    m_apiKey = key;
+    makeSettings().setValue(QStringLiteral("apiKey"), key);
+    emit changed();
+}
+
+QString Settings::readEnvFile(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    QTextStream in(&file);
+    while (!in.atEnd()) {
+        const QString line = in.readLine().trimmed();
+        if (line.isEmpty() || line.startsWith(QLatin1Char('#'))) {
+            continue;
+        }
+        const int eq = line.indexOf(QLatin1Char('='));
+        if (eq <= 0) {
+            continue;
+        }
+        if (line.left(eq).trimmed() == QLatin1String("DEEPSEEK_API_KEY")) {
+            QString value = line.mid(eq + 1).trimmed();
+            if (value.size() >= 2 && value.startsWith(QLatin1Char('"')) &&
+                value.endsWith(QLatin1Char('"'))) {
+                value = value.mid(1, value.size() - 2);
+            }
+            return value;
+        }
+    }
+    return {};
+}
+
+QString Settings::resolveApiKey() const {
+    const QString env = qEnvironmentVariable("DEEPSEEK_API_KEY");
+    if (!env.isEmpty()) {
+        return env;
+    }
+
+    const QString fromFile = readEnvFile(
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
+        QStringLiteral("/.env"));
+    if (!fromFile.isEmpty()) {
+        return fromFile;
+    }
+
+    return m_apiKey;
 }
 
 QStringList Settings::searchEngineNames() {
