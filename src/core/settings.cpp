@@ -27,6 +27,8 @@ Settings::Settings(QObject* parent) : QObject(parent) {
     m_searchEngine = static_cast<SearchEngine>(
         s.value(QStringLiteral("searchEngine"), static_cast<int>(m_searchEngine)).toInt());
     m_theme = static_cast<Theme>(s.value(QStringLiteral("theme"), static_cast<int>(m_theme)).toInt());
+    m_assistantBaseUrl = s.value(QStringLiteral("assistantBaseUrl"), m_assistantBaseUrl).toString();
+    m_assistantModel = s.value(QStringLiteral("assistantModel"), m_assistantModel).toString();
     m_apiKey = s.value(QStringLiteral("apiKey"), m_apiKey).toString();
 }
 
@@ -84,6 +86,32 @@ void Settings::setTheme(Theme theme) {
     emit changed();
 }
 
+QString Settings::assistantBaseUrl() const {
+    return m_assistantBaseUrl;
+}
+
+void Settings::setAssistantBaseUrl(const QString& url) {
+    if (m_assistantBaseUrl == url) {
+        return;
+    }
+    m_assistantBaseUrl = url;
+    makeSettings().setValue(QStringLiteral("assistantBaseUrl"), url);
+    emit changed();
+}
+
+QString Settings::assistantModel() const {
+    return m_assistantModel;
+}
+
+void Settings::setAssistantModel(const QString& model) {
+    if (m_assistantModel == model) {
+        return;
+    }
+    m_assistantModel = model;
+    makeSettings().setValue(QStringLiteral("assistantModel"), model);
+    emit changed();
+}
+
 QString Settings::apiKey() const {
     return m_apiKey;
 }
@@ -112,7 +140,7 @@ QString Settings::readEnvFile(const QString& path) {
         if (eq <= 0) {
             continue;
         }
-        if (line.left(eq).trimmed() == QLatin1String("DEEPSEEK_API_KEY")) {
+        if (line.left(eq).trimmed() == QLatin1String("OPENAI_API_KEY")) {
             QString value = line.mid(eq + 1).trimmed();
             if (value.size() >= 2 && value.startsWith(QLatin1Char('"')) &&
                 value.endsWith(QLatin1Char('"'))) {
@@ -125,7 +153,7 @@ QString Settings::readEnvFile(const QString& path) {
 }
 
 QString Settings::resolveApiKey() const {
-    const QString env = qEnvironmentVariable("DEEPSEEK_API_KEY");
+    const QString env = qEnvironmentVariable("OPENAI_API_KEY");
     if (!env.isEmpty()) {
         return env;
     }

@@ -2,12 +2,14 @@
 
 #include <QMainWindow>
 
+class QDockWidget;
 class QLineEdit;
 class QMenu;
 class QStackedWidget;
 class QTabBar;
 class QToolButton;
 
+class Assistant;
 class BrowserWidget;
 class DataStore;
 class Settings;
@@ -39,6 +41,8 @@ private:
 
     DataStore* m_store = nullptr;
     Settings* m_settings = nullptr;
+    Assistant* m_assistant = nullptr;
+    QDockWidget* m_assistantDock = nullptr;
     QTabBar* m_tabBar = nullptr;
     QToolButton* m_newTabButton = nullptr;
     QStackedWidget* m_stack = nullptr;

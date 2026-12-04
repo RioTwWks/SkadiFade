@@ -29,13 +29,21 @@ SettingsDialog::SettingsDialog(Settings* settings, QWidget* parent)
     m_themeCombo->setCurrentIndex(static_cast<int>(settings->theme()));
     form->addRow(tr("Theme:"), m_themeCombo);
 
+    m_baseUrlEdit = new QLineEdit(settings->assistantBaseUrl(), this);
+    m_baseUrlEdit->setPlaceholderText(QStringLiteral("https://api.deepseek.com/v1"));
+    form->addRow(tr("Assistant base URL:"), m_baseUrlEdit);
+
+    m_modelEdit = new QLineEdit(settings->assistantModel(), this);
+    m_modelEdit->setPlaceholderText(QStringLiteral("deepseek-chat"));
+    form->addRow(tr("Assistant model:"), m_modelEdit);
+
     m_apiKeyEdit = new QLineEdit(settings->apiKey(), this);
     m_apiKeyEdit->setEchoMode(QLineEdit::Password);
     m_apiKeyEdit->setPlaceholderText(tr("sk-..."));
-    form->addRow(tr("DeepSeek API key:"), m_apiKeyEdit);
+    form->addRow(tr("API key:"), m_apiKeyEdit);
 
     auto* hint = new QLabel(
-        tr("The key is overridden by the DEEPSEEK_API_KEY environment variable or a "
+        tr("The key is overridden by the OPENAI_API_KEY environment variable or a "
            "\".env\" file in the app data directory."), this);
     hint->setWordWrap(true);
 
@@ -53,6 +61,8 @@ void SettingsDialog::accept() {
     m_settings->setHomepage(m_homepageEdit->text().trimmed());
     m_settings->setSearchEngine(static_cast<SearchEngine>(m_engineCombo->currentIndex()));
     m_settings->setTheme(static_cast<Theme>(m_themeCombo->currentIndex()));
+    m_settings->setAssistantBaseUrl(m_baseUrlEdit->text().trimmed());
+    m_settings->setAssistantModel(m_modelEdit->text().trimmed());
     m_settings->setApiKey(m_apiKeyEdit->text().trimmed());
     QDialog::accept();
 }

@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network Test)
 
 # QCefView (Chromium Embedded Framework wrapper), added as a git submodule
 # pinned to a release tag. It downloads the CEF SDK at configure time.
@@ -17,18 +17,22 @@ add_subdirectory(third_party/QCefView)
 set(SKADIFADE_SOURCES
     src/main.cpp
     src/browser/cefbrowserwidget.cpp
+    src/core/assistant.cpp
     src/core/datastore.cpp
     src/core/settings.cpp
+    src/ui/assistantpanel.cpp
     src/ui/mainwindow.cpp
     src/ui/settingsdialog.cpp
 )
 
 set(SKADIFADE_HEADERS
     src/core/appinfo.h
+    src/core/assistant.h
     src/core/datastore.h
     src/core/settings.h
     src/browser/browserwidget.h
     src/browser/cefbrowserwidget.h
+    src/ui/assistantpanel.h
     src/ui/mainwindow.h
     src/ui/settingsdialog.h
 )
@@ -40,7 +44,7 @@ add_executable(SkadiFade
 
 target_include_directories(SkadiFade PRIVATE src)
 
-target_link_libraries(SkadiFade PRIVATE Qt6::Widgets QCefView)
+target_link_libraries(SkadiFade PRIVATE Qt6::Widgets Qt6::Network QCefView)
 
 if(MSVC)
     target_compile_options(SkadiFade PRIVATE /utf-8)
@@ -69,3 +73,8 @@ add_executable(test_settings tests/tst_settings.cpp src/core/settings.cpp)
 target_include_directories(test_settings PRIVATE src)
 target_link_libraries(test_settings PRIVATE Qt6::Test Qt6::Core)
 add_test(NAME settings COMMAND test_settings)
+
+add_executable(test_assistant tests/tst_assistant.cpp src/core/assistant.cpp src/core/settings.cpp)
+target_include_directories(test_assistant PRIVATE src)
+target_link_libraries(test_assistant PRIVATE Qt6::Test Qt6::Core Qt6::Network)
+add_test(NAME assistant COMMAND test_assistant)

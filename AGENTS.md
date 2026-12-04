@@ -8,12 +8,12 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 - Android (future): Cefrium (native CEF port), Kotlin + Jetpack Compose; ~150 MB added per ABI.
 - "One brain, two bodies": tab/history/bookmarks/settings/assistant API calls live in a shared core layer; UI is per-platform.
 - Do NOT fork/patch Chromium. CEF is a library — the engine is never modified.
-- AI assistant = external LLM APIs (e.g. YandexGPT) called from C++ via QNetworkAccessManager, shown in a sidebar (QDockWidget). Do not embed models in the engine.
+- AI assistant = external LLM via OpenAI-compatible APIs (`QNetworkAccessManager`), shown in a sidebar (`QDockWidget`). Provider is configurable (base URL + model, defaults DeepSeek); do not embed models in the engine.
 
 ## Layout
 - `src/browser/` — the `BrowserWidget` interface (the CEF seam) + `CefBrowserWidget` (QCefView-backed impl). UI depends only on `BrowserWidget`, never on QCefView/CEF APIs.
 - `src/ui/` — `MainWindow` (tab bar + "+", address bar, back/forward/reload, `QStackedWidget`).
-- `src/core/` — shared logic: `DataStore` (persistent bookmarks + history), `Settings` (homepage/search/theme), app constants.
+- `src/core/` — shared logic: `DataStore` (bookmarks + history), `Settings` (homepage/search/theme/assistant), `Assistant` (OpenAI-compatible client), app constants.
 - `third_party/QCefView` — git submodule, pinned to a release tag.
 
 ## Build

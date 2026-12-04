@@ -1,6 +1,7 @@
 #include "ui/mainwindow.h"
 
 #include <QApplication>
+#include <QDockWidget>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLineEdit>
@@ -18,8 +19,10 @@
 
 #include "browser/browserwidget.h"
 #include "browser/cefbrowserwidget.h"
+#include "core/assistant.h"
 #include "core/datastore.h"
 #include "core/settings.h"
+#include "ui/assistantpanel.h"
 #include "ui/settingsdialog.h"
 
 namespace {
@@ -169,6 +172,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     auto* settingsMenu = menuBar()->addMenu(tr("Settings"));
     settingsMenu->addAction(tr("Preferences..."), this, &MainWindow::openSettings);
     connect(m_settings, &Settings::changed, this, &MainWindow::applyTheme);
+
+    m_assistant = new Assistant(m_settings, this);
+    m_assistantDock = new QDockWidget(tr("Assistant"), this);
+    m_assistantDock->setWidget(new AssistantPanel(m_assistant, this));
+    addDockWidget(Qt::RightDockWidgetArea, m_assistantDock);
+    m_assistantDock->hide();
+
+    auto* viewMenu = menuBar()->addMenu(tr("View"));
+    viewMenu->addAction(m_assistantDock->toggleViewAction());
 
     openNewTab();
     updateNavigationState();

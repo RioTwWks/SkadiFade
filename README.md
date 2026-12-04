@@ -18,10 +18,10 @@ Implemented:
 - Persistent bookmarks (star toggle + Bookmarks menu)
 - Browsing history (auto-recorded + History menu)
 - Settings: homepage, search engine, theme (light/dark/system)
+- AI assistant sidebar (any OpenAI-compatible API: DeepSeek, OpenAI, Ollama, ...)
 
 Planned:
 
-- Smart assistant (AI sidebar, external LLM APIs)
 - Advanced UI customization
 
 ## Vision

@@ -16,6 +16,7 @@ private slots:
     void defaults();
     void searchUrl();
     void persistence();
+    void assistantConfig();
     void apiKeyResolution();
     void envFileParsing();
 };
@@ -35,6 +36,8 @@ void TestSettings::defaults() {
     QCOMPARE(s.homepage(), QStringLiteral("about:blank"));
     QCOMPARE(s.searchEngine(), SearchEngine::DuckDuckGo);
     QCOMPARE(s.theme(), Theme::System);
+    QCOMPARE(s.assistantBaseUrl(), QStringLiteral("https://api.deepseek.com/v1"));
+    QCOMPARE(s.assistantModel(), QStringLiteral("deepseek-chat"));
     QVERIFY(s.apiKey().isEmpty());
 }
 
@@ -64,17 +67,27 @@ void TestSettings::persistence() {
     QCOMPARE(reloaded.theme(), Theme::Dark);
 }
 
+void TestSettings::assistantConfig() {
+    Settings s;
+    s.setAssistantBaseUrl(QStringLiteral("http://localhost:11434/v1"));
+    s.setAssistantModel(QStringLiteral("llama3"));
+
+    Settings reloaded;
+    QCOMPARE(reloaded.assistantBaseUrl(), QStringLiteral("http://localhost:11434/v1"));
+    QCOMPARE(reloaded.assistantModel(), QStringLiteral("llama3"));
+}
+
 void TestSettings::apiKeyResolution() {
     Settings s;
     s.setApiKey(QStringLiteral("sk-settings"));
 
-    qunsetenv("DEEPSEEK_API_KEY");
+    qunsetenv("OPENAI_API_KEY");
     QCOMPARE(s.resolveApiKey(), QStringLiteral("sk-settings"));
 
-    qputenv("DEEPSEEK_API_KEY", "sk-env");
+    qputenv("OPENAI_API_KEY", "sk-env");
     QCOMPARE(s.resolveApiKey(), QStringLiteral("sk-env"));
 
-    qunsetenv("DEEPSEEK_API_KEY");
+    qunsetenv("OPENAI_API_KEY");
 }
 
 void TestSettings::envFileParsing() {
@@ -82,7 +95,7 @@ void TestSettings::envFileParsing() {
     const QString path = dir.filePath(QStringLiteral(".env"));
     QFile f(path);
     QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
-    f.write("# comment\nDEEPSEEK_API_KEY=\"sk-from-file\"\nOTHER=1\n");
+    f.write("# comment\nOPENAI_API_KEY=\"sk-from-file\"\nOTHER=1\n");
     f.close();
 
     QCOMPARE(Settings::readEnvFile(path), QStringLiteral("sk-from-file"));
