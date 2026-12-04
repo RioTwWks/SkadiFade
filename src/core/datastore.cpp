@@ -11,10 +11,16 @@ namespace {
 constexpr int kMaxHistoryEntries = 1000;
 }
 
-DataStore::DataStore(QObject* parent) : QObject(parent) {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    QDir().mkpath(dir);
-    m_filePath = dir + QStringLiteral("/data.json");
+DataStore::DataStore(QObject* parent) : DataStore(QString(), parent) {}
+
+DataStore::DataStore(const QString& filePath, QObject* parent) : QObject(parent) {
+    if (filePath.isEmpty()) {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+        QDir().mkpath(dir);
+        m_filePath = dir + QStringLiteral("/data.json");
+    } else {
+        m_filePath = filePath;
+    }
     load();
 }
 

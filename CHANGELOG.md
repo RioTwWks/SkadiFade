@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Persistent bookmarks (star toggle + Bookmarks menu).
 - Browsing history (auto-recorded + History menu), stored in a JSON-backed `DataStore` in `src/core/`.
 - Settings (`Settings` in `src/core/`): homepage, search engine (DuckDuckGo/Google/Bing/Yandex), theme (system/light/dark).
+- Unit tests (Qt Test) for `DataStore` and `Settings`, wired into CI via `ctest`.
+
+### Changed
+
+- Settings persist via an INI file (`QSettings` IniFormat) instead of the platform default (registry on Windows).
 - CMake build with automatic CEF runtime deployment next to the binary.
 - CI (GitHub Actions) on Ubuntu 22.04 and Windows 2022.
 - Agent rules (`AGENTS.md`) and this changelog.

@@ -24,6 +24,7 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 - Build: `cmake --build build --config Release`
 - First configure downloads the CEF SDK (~500 MB) via FetchContent — slow and needs network.
 - Linker errors → verify Qt libs match the compiler (MSVC vs MinGW).
+- Run unit tests: `ctest --test-dir build -C Release` (Qt Test; covers `DataStore` and `Settings`).
 
 ## QCefView / CEF gotchas
 - **MSVC-only on Windows** (see Build). QCefView builds with `/WX` and needs the MSVC ATL component.
@@ -32,7 +33,7 @@ Personal, privacy-oriented desktop browser built on Qt 6 + QCefView (Chromium Em
 - Each `QCefView` = a separate CEF renderer process (~50 MB). Use `QStackedWidget` + a custom tab bar, not many idle QCefView.
 - Rendering: OSR (offscreen) is the default and required for tabbed embedding; NCW (`config.setWindowlessRenderingEnabled(false)`) for video/performance later.
 - The CEF runtime (libcef.dll, subprocess, .pak/locales) is large and ships with the binary; it lives only in the build/output dirs — never commit it.
-- To bump CEF: update the QCefView submodule tag (or override `CEF_SDK_VERSION`); review the CEF migration notes first.
+- The CEF version is dictated by QCefView/CefViewCore, both pinned to Chromium 142 (now a legacy branch). Upstream has not moved past 142 as of late 2026, so bumping CEF is blocked on upstream — do NOT hand-edit `CEF_SDK_VERSION`/`CEFVIEW_CORE_VERSION`, that becomes fork-maintenance.
 
 ## Code standards
 - Qt conventions: `onXxx` slots, `xxxChanged` signals; `QString`/`QList`/`QHash` in UI; parent-child ownership over raw `new`/`delete`; `std::unique_ptr` for non-QObject resources.

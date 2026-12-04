@@ -3,8 +3,22 @@
 #include <QSettings>
 #include <QUrl>
 
+#include "core/appinfo.h"
+
+namespace {
+
+// Portable INI-file settings (UserScope) instead of the platform default
+// (registry on Windows). Also makes QSettings redirectable in unit tests via
+// QSettings::setPath.
+QSettings makeSettings() {
+    return QSettings(QSettings::IniFormat, QSettings::UserScope,
+                     QString::fromLatin1(core::kOrgName), QString::fromLatin1(core::kAppName));
+}
+
+} // namespace
+
 Settings::Settings(QObject* parent) : QObject(parent) {
-    const QSettings s;
+    const QSettings s = makeSettings();
     m_homepage = s.value(QStringLiteral("homepage"), m_homepage).toString();
     m_searchEngine = static_cast<SearchEngine>(
         s.value(QStringLiteral("searchEngine"), static_cast<int>(m_searchEngine)).toInt());
@@ -20,7 +34,7 @@ void Settings::setHomepage(const QString& url) {
         return;
     }
     m_homepage = url;
-    QSettings().setValue(QStringLiteral("homepage"), url);
+    makeSettings().setValue(QStringLiteral("homepage"), url);
     emit changed();
 }
 
@@ -33,7 +47,7 @@ void Settings::setSearchEngine(SearchEngine engine) {
         return;
     }
     m_searchEngine = engine;
-    QSettings().setValue(QStringLiteral("searchEngine"), static_cast<int>(engine));
+    makeSettings().setValue(QStringLiteral("searchEngine"), static_cast<int>(engine));
     emit changed();
 }
 
@@ -61,7 +75,7 @@ void Settings::setTheme(Theme theme) {
         return;
     }
     m_theme = theme;
-    QSettings().setValue(QStringLiteral("theme"), static_cast<int>(theme));
+    makeSettings().setValue(QStringLiteral("theme"), static_cast<int>(theme));
     emit changed();
 }
 

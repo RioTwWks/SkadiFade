@@ -27,6 +27,7 @@ class DataStore : public QObject {
 
 public:
     explicit DataStore(QObject* parent = nullptr);
+    DataStore(const QString& filePath, QObject* parent = nullptr);
 
     void recordVisit(const QString& url, const QString& title);
     QList<HistoryEntry> recentHistory(int limit = 50) const;

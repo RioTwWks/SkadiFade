@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
 
 # QCefView (Chromium Embedded Framework wrapper), added as a git submodule
 # pinned to a release tag. It downloads the CEF SDK at configure time.
@@ -54,3 +54,18 @@ add_custom_command(TARGET SkadiFade POST_BUILD
         $<TARGET_FILE_DIR:SkadiFade>
     VERBATIM
 )
+
+# ---------------------------------------------------------------------------
+# Unit tests (Qt Test)
+# ---------------------------------------------------------------------------
+enable_testing()
+
+add_executable(test_datastore tests/tst_datastore.cpp src/core/datastore.cpp)
+target_include_directories(test_datastore PRIVATE src)
+target_link_libraries(test_datastore PRIVATE Qt6::Test Qt6::Core)
+add_test(NAME datastore COMMAND test_datastore)
+
+add_executable(test_settings tests/tst_settings.cpp src/core/settings.cpp)
+target_include_directories(test_settings PRIVATE src)
+target_link_libraries(test_settings PRIVATE Qt6::Test Qt6::Core)
+add_test(NAME settings COMMAND test_settings)
